@@ -13,18 +13,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Check uploaded files & find project root
+      - name: Unzip source code & find project root
         id: find_root
         run: |
-          echo "=== Repository file list ==="
-          find . -maxdepth 3 -not -path '*/.*'
+          echo "=== 저장소 파일 목록 확인 ==="
+          ls -la
+
+          # 저장소 내 .zip 파일이 있으면 자동 압축 해제
+          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "압축 파일 발견: $ZIP_FILE -> 압축 해제 중..."
+            unzip -q -o "$ZIP_FILE" -d extracted_src
+          fi
+
+          # pubspec.yaml 위치 자동 탐색
           PUBSPEC_PATH=$(find . -name "pubspec.yaml" | head -n 1)
           if [ -z "$PUBSPEC_PATH" ]; then
-            echo "ERROR: pubspec.yaml 파일을 찾을 수 없습니다. 소스 코드가 업로드되었는지 확인해 주세요."
+            echo "ERROR: 압축 해제 후에도 pubspec.yaml 파일을 찾을 수 없습니다."
+            find . -maxdepth 3 -not -path '*/.*'
             exit 1
           fi
+
           PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
-          echo "Found project directory: $PROJECT_DIR"
+          echo "프로젝트 루트 발견: $PROJECT_DIR"
           echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
 
       - name: Set up Java (JDK 17)
