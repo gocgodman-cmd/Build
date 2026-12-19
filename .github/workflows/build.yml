@@ -16,21 +16,15 @@ jobs:
       - name: Unzip source code & find project root
         id: find_root
         run: |
-          echo "=== 저장소 파일 목록 확인 ==="
-          ls -la
-
-          # 저장소 내 .zip 파일이 있으면 자동 압축 해제
           ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
             echo "압축 파일 발견: $ZIP_FILE -> 압축 해제 중..."
             unzip -q -o "$ZIP_FILE" -d extracted_src
           fi
 
-          # pubspec.yaml 위치 자동 탐색
           PUBSPEC_PATH=$(find . -name "pubspec.yaml" | head -n 1)
           if [ -z "$PUBSPEC_PATH" ]; then
-            echo "ERROR: 압축 해제 후에도 pubspec.yaml 파일을 찾을 수 없습니다."
-            find . -maxdepth 3 -not -path '*/.*'
+            echo "ERROR: pubspec.yaml 파일을 찾을 수 없습니다."
             exit 1
           fi
 
@@ -44,10 +38,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Flutter
+      - name: Set up Flutter (3.27.4)
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: '3.27.4'
+          cache: true
 
       - name: Install dependencies
         working-directory: ${{ steps.find_root.outputs.dir }}
